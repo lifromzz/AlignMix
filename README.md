@@ -2,7 +2,7 @@
 
 **Distribution-Aware Mixed-Bag Augmentation for Weakly Supervised Whole Slide Image Classification**
 
-[Quick start](#quick-start) · [Patch extraction](#from-slides-to-feature-bags) · [Training](#run-an-experiment) · [Baselines and code](docs/comparisons.md) · [Reproducibility](docs/protocol.md)
+[Quick start](#quick-start) · [Patch extraction](#from-slides-to-feature-bags) · [Training](#run-an-experiment) · [Baseline papers and code](#baseline-papers-and-code) · [Reproducibility](docs/protocol.md)
 
 AlignMix augments variable-length bags of frozen patch features. A vanilla MIL model scores the training patches. For each slide, AlignMix finds a compatible partner by comparing attention-weighted prototype distributions with optimal transport (OT). It then aligns the two original bags by nearest neighbors and mixes features and labels in both directions.
 
@@ -113,11 +113,40 @@ An AlignMix subtype run needs at least 17 training slides at the default pool si
 
 See [protocol and commands](docs/protocol.md) for masking, cross-cohort transfer, mutation prediction, ablations and metric definitions. Run `python -m alignmix.train --help` for all options.
 
-## Baselines and attribution
+## Baseline papers and code
 
-The [comparison guide](docs/comparisons.md) maps every method in Section 4.3 to its code source or an explicitly identified local example. It covers RankMix, PseMix, InsMix, MixUpMIL, ReMix, DPBAug, ECMix, MAP-MIL, SWS-MIL, BTDA-MIL, RECIPE and the other feature-bag variants. Upstream implementations have their own training protocols and terms.
+### Augmentation methods
 
-Backbone references include [AttentionDeepMIL](https://github.com/AMLab-Amsterdam/AttentionDeepMIL), [DSMIL](https://github.com/binli123/dsmil-wsi) and [ILRA-MIL](https://github.com/jinxixiang/low_rank_wsi). The optimizer follows [Ranger](https://github.com/lessw2020/Ranger-Deep-Learning-Optimizer). The log-domain OT implementation is informed by [SinkhornAutoDiff](https://github.com/gpeyre/SinkhornAutoDiff).
+The first column uses the names in Section 4.3. Variants in the same row share a paper. The [comparison guide](docs/comparisons.md) explains how each method was adapted to frozen patch features.
+
+| Method | Paper | Code |
+| --- | --- | --- |
+| Mixup | [Zhang et al., ICLR 2018](https://arxiv.org/abs/1710.09412) | [Original Mixup](https://github.com/facebookresearch/mixup-cifar10) · [Bag example](alignmix/comparisons.py#L9) |
+| RankMix | [Chen and Lu, CVPR 2023](https://openaccess.thecvf.com/content/CVPR2023/html/Chen_RankMix_Data_Augmentation_for_Weakly_Supervised_Learning_of_Classifying_Whole_CVPR_2023_paper.html) | [RankMix](https://github.com/willpower057/RankMix) |
+| PseMix, InsMix (InstanceMix) | [Liu et al., IEEE TMI 2024](https://doi.org/10.1109/TMI.2024.3351213) | [PseMix](https://github.com/liupei101/PseMix) · [Instance mixing](https://github.com/liupei101/PseMix/blob/main/utils/core.py) |
+| SlideMix | Cross-slide sampling baseline defined in Section 4.3 | [Local example](alignmix/comparisons.py#L19) |
+| MixUpMIL, MixUpMIL-inter-v1, MixUpMIL-inter-v2 | [Gadermayr et al., MICCAI 2023](https://doi.org/10.1007/978-3-031-43987-2_46) | [MixUp-MIL](https://gitlab.com/mgadermayr/mixupmil) · [Training code](https://gitlab.com/mgadermayr/mixupmil/-/blob/main/dsmil-wsi/train_test.py) |
+| ReMix, ReMix-replace, ReMix-append, ReMix-interp., ReMix-cov | [Yang et al., MICCAI 2022](https://doi.org/10.1007/978-3-031-16434-7_4) | [ReMix](https://github.com/TencentAILabHealthcare/ReMix) |
+| DPBAug | [Dong et al., IEEE TMI 2025](https://doi.org/10.1109/TMI.2025.3569941) | [DPBAug](https://github.com/JiuyangDong/DPBAug) |
+| ECMix | [He et al., Comput. Med. Imaging Graph. 2025](https://doi.org/10.1016/j.compmedimag.2025.102495) | [Local example](alignmix/comparisons.py#L29) |
+| MAP-MIL | [Liu et al., Expert Systems with Applications 2026](https://doi.org/10.1016/j.eswa.2025.130525) | [MAP-MIL](https://github.com/Pikachu-one/MAP-MIL) |
+| AdaPse, MergeUp, SWS-MIL | [Ouyang et al., IEEE BIBM 2025](https://doi.org/10.1109/BIBM66473.2025.11356340) | [SWSMIL](https://github.com/SWS-MIL/SWSMIL) |
+| BDTA (BTDA-MIL in the paper) | [Xu et al., IEEE BIBM 2025](https://doi.org/10.1109/BIBM66473.2025.11356350) | [Local example](alignmix/comparisons.py#L36) |
+| RECIPE | [Dasdelen et al., arXiv 2026](https://arxiv.org/abs/2606.25770) | [RECIPE](https://github.com/marrlab/RECIPE) |
+
+The local examples illustrate individual operations. We could not verify author repositories for ECMix or BTDA-MIL. Each upstream repository has its own training protocol and terms.
+
+### MIL backbones
+
+The Vanilla baseline trains each [backbone](alignmix/models.py) on the original bags without augmentation.
+
+| Backbone | Paper | Code |
+| --- | --- | --- |
+| ABMIL | [Attention-based Deep Multiple Instance Learning](https://proceedings.mlr.press/v80/ilse18a.html) · ICML 2018 | [AttentionDeepMIL](https://github.com/AMLab-Amsterdam/AttentionDeepMIL) |
+| DSMIL | [Dual-Stream Multiple Instance Learning Network for Whole Slide Image Classification With Self-Supervised Contrastive Learning](https://openaccess.thecvf.com/content/CVPR2021/html/Li_Dual-Stream_Multiple_Instance_Learning_Network_for_Whole_Slide_Image_Classification_CVPR_2021_paper.html) · CVPR 2021 | [dsmil-wsi](https://github.com/binli123/dsmil-wsi) |
+| ILRA-MIL | [Exploring Low-Rank Property in Multiple Instance Learning for Whole Slide Image Classification](https://openreview.net/forum?id=01KmhBsEPFO) · ICLR 2023 | [low_rank_wsi](https://github.com/jinxixiang/low_rank_wsi) |
+
+The optimizer follows [Ranger](https://github.com/lessw2020/Ranger-Deep-Learning-Optimizer). The log-domain OT implementation is informed by [SinkhornAutoDiff](https://github.com/gpeyre/SinkhornAutoDiff).
 
 ## Citation
 
